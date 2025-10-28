@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cubos Movies
 
-## Getting Started
+Desafio Cubos filmes para a vaga de full stack.
 
-First, run the development server:
+[Ver instruções completas do desafio](https://git.cubos.io/cubos/desafios-tecnicos/desafio-fullstack/-/blob/main/README.md?ref_type=heads&plain=0)
 
+## Tecnologias
+
+### Frontend
+- **Next.js 15** - Framework React com SSR/SSG para performance otimizada
+- **TypeScript** - Tipagem estática para maior confiabilidade do código
+- **Tailwind CSS** - Framework CSS utilitário para desenvolvimento rápido e responsivo
+- **Radix UI** - Componentes acessíveis e customizáveis
+- **NextAuth.js** - Autenticação segura com sessões JWT
+- **React Hook Form + Zod** - Validação de formulários robusta
+
+### Backend
+- **Next.js API Routes** - API integrada ao frontend
+- **Prisma** - ORM moderno com type-safety para PostgreSQL
+- **PostgreSQL** - Banco de dados requerido
+- **AWS S3** - Armazenamento de imagens em cloud
+- **Resend** - Serviço de email para notificações
+- **bcryptjs** - Hash seguro de senhas
+
+## Pré-requisitos
+
+- Node.js 18+
+- Docker e Docker Compose
+- Conta AWS (para S3)
+- Conta Resend (para emails)
+
+## Instalação
+
+1. Clone o repositório
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/mtswr/cubos-movies.git
+cd movie-app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Instale as dependências
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Configure as variáveis de ambiente
+```bash
+cp env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Edite o arquivo `.env.local` com suas credenciais:
 
-## Learn More
+**Obrigatórias:**
+- `DATABASE_URL` - URL do PostgreSQL (já configurada para Docker)
+- `NEXTAUTH_SECRET` - Chave secreta (gere com `openssl rand -base64 32`)
+- `NEXTAUTH_URL` - URL da aplicação (http://localhost:3000)
+- `AWS_REGION` - Região AWS (ex: us-east-1)
+- `AWS_ACCESS_KEY_ID` - Chave de acesso AWS
+- `AWS_SECRET_ACCESS_KEY` - Chave secreta AWS
+- `S3_BUCKET` - Nome do bucket S3
+- `NEXT_PUBLIC_S3_BASE_URL` - URL base do S3
+- `RESEND_API_KEY` - Chave da API Resend (para emails)
+- `CRON_SECRET` - Chave para proteção do cron (gere com `openssl rand -base64 32`)
 
-To learn more about Next.js, take a look at the following resources:
+4. Inicie o banco de dados com Docker
+```bash
+npm run db:up
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Execute as migrações do banco
+```bash
+npm run db:push
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+6. Inicie o servidor de desenvolvimento
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+A aplicação estará disponível em `http://localhost:3000`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Nota:** Se não configurar AWS S3 e Resend, algumas funcionalidades (upload de imagens e emails) não funcionarão, mas a aplicação rodará normalmente.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  movies    Movie[]
+  accounts  Account[]
+  sessions  Session[]
+  passwordResetTokens PasswordResetToken[]
+  movieVotes MovieVote[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Movie {
+  id          String   @id @default(cuid())
+  title       String
+  originalTitle String?
+  description String?  @db.Text
+  releaseDate DateTime
+  duration    Int
+  imageUrl    String?
+  backdropUrl String?
+  tagline     String?
+  ageRating   ContentRating?
+  voteCount   Int? @default(0)
+  rating      Float?
+  originalLanguage String?
+  status      MovieStatus?
+  budget      Decimal? @db.Decimal(19, 4)
+  revenue     Decimal? @db.Decimal(19, 4)
+  genres      String[] @default([])
+  trailerUrl  String?
+  releaseReminderSent Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  votes       MovieVote[]
+
+  @@map("movies")
+}
+
+model MovieVote {
+  id        String  @id @default(cuid())
+  movieId   String
+  userId    String
+  value     Int
+  createdAt DateTime @default(now())
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, userId], name: "movie_user_unique")
+  @@index([movieId])
+  @@index([userId])
+  @@map("movie_votes")
+}
+
+enum ContentRating {
+  L
+  AGE10
+  AGE12
+  AGE14
+  AGE16
+  AGE18
+}
+
+enum MovieStatus {
+  RUMORED
+  PLANNED
+  IN_PRODUCTION
+  POST_PRODUCTION
+  RELEASED
+  CANCELED
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
