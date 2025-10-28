@@ -49,7 +49,6 @@ cp env.example .env.local
 
 Edite o arquivo `.env.local` com suas credenciais:
 
-**Obrigatórias:**
 - `DATABASE_URL` - URL do PostgreSQL (já configurada para Docker)
 - `NEXTAUTH_SECRET` - Chave secreta (gere com `openssl rand -base64 32`)
 - `NEXTAUTH_URL` - URL da aplicação (http://localhost:3000)
